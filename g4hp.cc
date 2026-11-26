@@ -9,6 +9,8 @@
 
 #include "G4PhysListFactory.hh"
 #include "G4HadronicParameters.hh"
+#include "G4HadronicInteractionRegistry.hh"
+#include "G4VLongitudinalStringDecay.hh"
 
 #include "HPPrimaryGeneratorAction.hh"
 
@@ -66,6 +68,31 @@ int main(int argc,char** argv) {
   UI->ApplyCommand("/tracking/verbose 0");
   UI->ApplyCommand("/testhadr/Update");
   UI->ApplyCommand("/run/initialize");
+
+  // Lund string-fragmentation overrides. FTF fragments all strings with one
+  // G4LundStringFragmentation shared through the hadronic interaction registry
+  // (G4ExcitedStringDecay looks it up by name), so setting it here, after the
+  // physics is built and before the first event, changes every FTF string.
+  if (config.hasLundOverride()) {
+    G4HadronicInteraction* model =
+      G4HadronicInteractionRegistry::Instance()->FindModel("LundStringFragmentation");
+    G4VLongitudinalStringDecay* lund = dynamic_cast<G4VLongitudinalStringDecay*>(model);
+    if (!lund) {
+      G4cerr << "g4hp: --lund-* given but physics list " << config.getphysicsList()
+             << " has no shared LundStringFragmentation (FTF lists only)" << G4endl;
+      exit(1);
+    }
+    // StrangeSuppress is P(u) = P(d) = (1 - P(s sbar))/2
+    if (config.getLundStrange() >= 0)
+      lund->SetStrangenessSuppression((1.0 - config.getLundStrange())/2.0);
+    if (config.getLundDiquark() >= 0)
+      lund->SetDiquarkSuppression(config.getLundDiquark());
+    if (config.getLundDiquarkBreak() >= 0)
+      lund->SetDiquarkBreakProbability(config.getLundDiquarkBreak());
+    G4cout << "g4hp: Lund overrides applied (negative = Geant4 default): strange "
+           << config.getLundStrange() << ", diquark " << config.getLundDiquark()
+           << ", diquark break " << config.getLundDiquarkBreak() << G4endl;
+  }
   
   UI->ApplyCommand("/random/setSeeds " + config.getBeam().energy + " "
                    + config.getRunNumber());
