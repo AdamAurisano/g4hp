@@ -79,7 +79,7 @@ int main(int argc,char** argv) {
     G4VLongitudinalStringDecay* lund = dynamic_cast<G4VLongitudinalStringDecay*>(model);
     if (!lund) {
       G4cerr << "g4hp: --lund-* given but physics list " << config.getphysicsList()
-             << " has no shared LundStringFragmentation (FTF lists only)" << G4endl;
+             << " has no shared LundStringFragmentation (no FTF model)" << G4endl;
       exit(1);
     }
     // StrangeSuppress is P(u) = P(d) = (1 - P(s sbar))/2
@@ -89,6 +89,9 @@ int main(int argc,char** argv) {
       lund->SetDiquarkSuppression(config.getLundDiquark());
     if (config.getLundDiquarkBreak() >= 0)
       lund->SetDiquarkBreakProbability(config.getLundDiquarkBreak());
+    if (config.getphysicsList().compare(0, 3, "FTF") != 0)
+      G4cout << "g4hp: WARNING: " << config.getphysicsList() << " is not an FTF list; the"
+             << " Lund overrides reach only the energies where it uses FTF" << G4endl;
     G4cout << "g4hp: Lund overrides applied (negative = Geant4 default): strange "
            << config.getLundStrange() << ", diquark " << config.getLundDiquark()
            << ", diquark break " << config.getLundDiquarkBreak() << G4endl;
