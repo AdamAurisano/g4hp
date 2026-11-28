@@ -41,6 +41,19 @@ Once compiled, you can run an example simulation (from g4hp/)
 ```
 Note: -e is the kinetic energy; setting it to 119.065 gives p = 120 GeV/c. -y skips the confirmation prompt.
 
+### Lund string-fragmentation overrides
+FTF fragments all strings with one `G4LundStringFragmentation`, shared through Geant4's hadronic interaction
+registry. These options change its parameters after `/run/initialize` and before the first event, without modifying
+Geant4 (janus-flux decision 0019):
+```text
+--lund-strange P         P(s sbar) per string break (Geant4 11.4.3 default 0.12)
+--lund-diquark P         P(qq qqbar) per string break (default 0.07)
+--lund-diquark-break P   P(qq -> h + qq') (default 0.3)
+```
+Each takes a probability in [0, 1). The values are recorded in the `setup` tree (`lund_strange`, `lund_diquark`,
+`lund_diquark_break`; -1 = not overridden). They act only where the physics list uses FTF; a non-FTF list prints a
+warning. Example: `./build/g4hp -t C -p proton -e 119.065 -n 10000 -y --lund-strange 0.16`.
+
 ### Output
 The file created is written to g4hp_root_files/ created in the directory you run the command from (here g4hp/g4hp_root_files/).
 To write it elsewhere, use `-k <dir>` or set the environment variable G4HP_ROOTDIR.
