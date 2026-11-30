@@ -4,11 +4,13 @@
 #include "G4UIterminal.hh"
 #include "G4UItcsh.hh"
 #include "Randomize.hh"
+#include <cmath>
 
 #include "HPDetectorConstruction.hh"
 
 #include "G4PhysListFactory.hh"
 #include "G4HadronicParameters.hh"
+#include "G4CascadeParameters.hh"
 #include "G4HadronicInteractionRegistry.hh"
 #include "G4VLongitudinalStringDecay.hh"
 
@@ -68,6 +70,17 @@ int main(int argc,char** argv) {
   UI->ApplyCommand("/tracking/verbose 0");
   UI->ApplyCommand("/testhadr/Update");
   UI->ApplyCommand("/run/initialize");
+
+  // Bertini Fermi scale (janus-flux decision 0022): HPConfig set the environment before the physics was built; check
+  // that Geant4 took it (std::to_string keeps 6 decimals, hence the tolerance)
+  if (config.getBertiniFermiScale() > 0) {
+    const G4double want = config.getBertiniFermiScale() * 1.932, got = G4CascadeParameters::fermiScale();
+    if (std::abs(got - want) > 1e-5 * want) {
+      G4cerr << "g4hp: Bertini Fermi parameter is " << got << ", expected " << want << G4endl;
+      exit(1);
+    }
+    G4cout << "g4hp: Bertini Fermi scale x" << config.getBertiniFermiScale() << " (parameter " << got << ")" << G4endl;
+  }
 
   // Lund string-fragmentation overrides. FTF fragments all strings with one
   // G4LundStringFragmentation shared through the hadronic interaction registry

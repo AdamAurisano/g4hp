@@ -59,6 +59,8 @@ class HPConfig
     inline G4double getLundDiquarkBreak() const {return lundDiquarkBreak;};
     inline bool hasLundOverride() const
       {return lundStrange >= 0 or lundDiquark >= 0 or lundDiquarkBreak >= 0;};
+    //Bertini Fermi-momentum scale factor relative to the default; negative = not set
+    inline G4double getBertiniFermiScale() const {return bertiniFermiScale;};
     TTree* createTree() const; //create ROOT TTree with sim config
 
   private:
@@ -84,6 +86,7 @@ class HPConfig
     G4double lundStrange;       //P(s sbar) per string break, default 0.12
     G4double lundDiquark;       //P(qq qqbar) per string break, default 0.07
     G4double lundDiquarkBreak;  //P(qq -> h + qq'), default 0.3
+    G4double bertiniFermiScale; //factor on Bertini's Fermi momentum (janus-flux decision 0022)
 };
     
 #endif //HP_CONFIG_HH
