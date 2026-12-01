@@ -53,6 +53,14 @@ class HPConfig
     inline G4String getRunNumber() const {return runNumber;};
     inline G4String getOutputFile() const {return outputFile;};
     inline G4String getOutputDir() const {return outputDir;};
+    //Lund string-fragmentation overrides; negative = not set (Geant4 default)
+    inline G4double getLundStrange() const {return lundStrange;};
+    inline G4double getLundDiquark() const {return lundDiquark;};
+    inline G4double getLundDiquarkBreak() const {return lundDiquarkBreak;};
+    inline bool hasLundOverride() const
+      {return lundStrange >= 0 or lundDiquark >= 0 or lundDiquarkBreak >= 0;};
+    //Bertini Fermi-momentum scale factor relative to the default; negative = not set
+    inline G4double getBertiniFermiScale() const {return bertiniFermiScale;};
     TTree* createTree() const; //create ROOT TTree with sim config
 
   private:
@@ -62,6 +70,8 @@ class HPConfig
     void setTarget (const G4String &targetName);
     //display chosen configuration and wait for user confirmation
     void checkConf() const;			
+    //parse a probability in [0, 1); exits with a message otherwise
+    static G4double parseProbability (const char *arg, const char *name);
 
     Target target;
     Beam beam;
@@ -72,6 +82,11 @@ class HPConfig
     G4String outputDir;       //output root directory
 
     bool isConfirmed;         //checkConf will be called if false
+
+    G4double lundStrange;       //P(s sbar) per string break, default 0.12
+    G4double lundDiquark;       //P(qq qqbar) per string break, default 0.07
+    G4double lundDiquarkBreak;  //P(qq -> h + qq'), default 0.3
+    G4double bertiniFermiScale; //factor on Bertini's Fermi momentum (janus-flux decision 0022)
 };
     
 #endif //HP_CONFIG_HH
